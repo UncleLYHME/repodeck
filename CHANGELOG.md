@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — 2026-11-28
+
+- Dependencies: `electron` 45.4.1 → 45.5.0 (Chromium 156.0.8078.109; bundled Node still 24.22.3), `@codemirror/merge` 6.12.3 → 6.13.0, `@codemirror/view` 6.43.15 → 6.44.2 (lockfile deduped so the language packages share the one copy), `@tanstack/react-virtual` 3.14.26 → 3.14.28, `@types/react` 19.3.0 → 19.3.3, `lucide-react` 1.77.0 → 1.83.0, `vite` 8.3.8 → 8.4.0, `vitest` 5.1.1 → 5.1.2. `@types/node` stays on 24 (24.19.2) to match Electron 45.5.0's bundled Node 24.22.3. `pnpm audit` reports no known vulnerabilities.
+
 ## Unreleased — 2026-11-25
 
 - Security: a review of the whole app, written up in [docs/security/2026-11-25-review.md](docs/security/2026-11-25-review.md). What you may notice:
