@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — 2026-12-05
+
+- Security: packaging-tool overrides close the `cross-spawn` advisories (critical GHSA-ghv9-86vm-4v8m, high GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f; `cross-spawn@7` 7.0.6 → 7.1.2), `tar@7` 7.5.22 → 7.5.24 (GHSA-ph3c-p786-j4rp), `minimatch` 11.0.8 → 11.0.10 (GHSA-3924-r96c-gp9w), and drop the unused Squirrel.Windows builder (`electron-builder-squirrel-windows`, which pulled `glob` 7.2.3, GHSA-c6wh-w8c3-cv3g); Windows still ships the NSIS installer. `pnpm audit` still lists 20 `tar` 7 advisories (19 high, 1 moderate) fixed only in `tar` 8, which node-gyp's extract pipeline can't use yet; `tar` runs only at build time.
+- Dependencies: `electron` 45.5.0 → 45.6.1 (Chromium 156.0.8078.129; bundled Node 24.23.0), `@playwright/test` 1.65.1 → 1.65.2, `@tanstack/react-virtual` 3.14.28 → 3.14.32, `@vitejs/plugin-react` 6.3.0 → 6.3.1, `vite` 8.4.0 → 8.4.1, `lucide-react` 1.83.0 → 1.87.0. `@types/node` stays on 24 (24.19.2) to match Electron's bundled Node 24.
+
 ## Unreleased — 2026-11-28
 
 - Dependencies: `electron` 45.4.1 → 45.5.0 (Chromium 156.0.8078.109; bundled Node still 24.22.3), `@codemirror/merge` 6.12.3 → 6.13.0, `@codemirror/view` 6.43.15 → 6.44.2 (lockfile deduped so the language packages share the one copy), `@tanstack/react-virtual` 3.14.26 → 3.14.28, `@types/react` 19.3.0 → 19.3.3, `lucide-react` 1.77.0 → 1.83.0, `vite` 8.3.8 → 8.4.0, `vitest` 5.1.1 → 5.1.2. `@types/node` stays on 24 (24.19.2) to match Electron 45.5.0's bundled Node 24.22.3. `pnpm audit` reports no known vulnerabilities.
