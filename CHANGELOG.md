@@ -2,7 +2,7 @@
 
 ## Unreleased — 2026-12-06
 
-- The activity log is no longer saved over when RepoDeck can't read it (for example a `0600` log left by an old account). It used to be taken for empty and replaced on the first new entry, losing its history; now it is left as it is, this run's activity stays in memory only, and the log opens with a warning saying so.
+- The activity log is no longer saved over when RepoDeck can't read it (a `0600` log left by an old account, or one the drive fails to open or read for a moment). It used to be taken for empty and replaced on the first new entry, losing its history; now it is left as it is, this run's activity stays in memory only, and the log opens with a warning saying so.
 
 ## Unreleased — 2026-12-05
 

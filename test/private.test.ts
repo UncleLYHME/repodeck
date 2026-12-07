@@ -111,13 +111,13 @@ describe.skipIf(process.platform === 'win32')("a file of the user's from another
 })
 
 describe.skipIf(process.platform === 'win32')('a log this account may not read', () => {
-  // A 0600 log owned by an old account. Stood in for by every open of it failing with EACCES, so this
-  // runs under any account (an administrator reads every file).
+  // A 0600 log owned by an old account, or one the drive fails to open for a moment. Stood in for by
+  // every open of it failing, so this runs under any account (an administrator reads every file).
   afterEach(() => {
     vi.mocked(fs.openSync).mockReset().mockImplementation(real.openSync)
   })
 
-  it('is left as it was, and this run says so instead of saving over it', () => {
+  it.each(['EACCES', 'EIO'])('is left as it was when opening it fails with %s, and this run says so', (code) => {
     const folder = tempDir()
     const path = join(folder, 'a.jsonl')
     const history = '{"ts": 1, "message": "from the old account"}\n'
@@ -125,7 +125,7 @@ describe.skipIf(process.platform === 'win32')('a log this account may not read',
     real.chmodSync(path, 0o600)
     const was = real.statSync(path).ino
     vi.mocked(fs.openSync).mockImplementation(((file: fs.PathLike, ...rest: unknown[]) => {
-      if (file === path) throw Object.assign(new Error('permission denied'), { code: 'EACCES' })
+      if (file === path) throw Object.assign(new Error(`open failed: ${code}`), { code })
       return (real.openSync as (...a: unknown[]) => number)(file, ...rest)
     }) as typeof fs.openSync)
     const log = new ActivityLog(path)

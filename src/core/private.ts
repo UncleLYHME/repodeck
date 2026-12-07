@@ -58,6 +58,19 @@ const isPrivate = (info: BigIntStats): boolean => !MODES || modeOf(info) === PRI
 /** The folder takes no new file, or lets none be moved over the old one. (A full disk is not that: the old file is then left whole.) */
 const refused = (e: unknown): boolean => ['EACCES', 'EPERM', 'EBUSY'].includes((e as NodeJS.ErrnoException)?.code ?? '')
 
+/**
+ * After a failed open or read of `path`: whether a plain file may still be there. Only nothing at all,
+ * or a link, pipe or other non-file (replaced, never written through), is known not to be one; a file
+ * this account may not open, or one the drive failed to answer for, may hold what must not be lost.
+ */
+function mayBeFile(path: string): boolean {
+  try {
+    return lstatSync(path).isFile()
+  } catch (e) {
+    return (e as NodeJS.ErrnoException)?.code !== 'ENOENT'
+  }
+}
+
 /** Change the private file at `path` where it stands. False, with nothing changed, when what is there isn't one. */
 function inPlace(path: string, flags: number, change: (fd: number) => void, access: number = constants.O_WRONLY): boolean {
   let fd: number | undefined
@@ -175,9 +188,9 @@ export function removePrivate(path: string): void {
  * a private copy on the way: before it is parsed (so a damaged one is covered too), and as a new file
  * (so nobody who had it open reads on). In a folder that takes no new file the first is shut where it
  * stands, until a new file can take its place; the second is left as it is, and `theirs` says so:
- * nothing may then be written in its place, or it would be lost. A file that is there but can't be read
- * at all (another account's, closed to this one; a drive that fails the read) is left as it is too:
- * `theirs`, with no text.
+ * nothing may then be written in its place, or it would be lost. A file that is there, or may be, but
+ * can't be read at all (another account's, closed to this one; a drive that fails the open or the
+ * read) is left as it is too: `theirs`, with no text.
  */
 export function readPrivateFile(path: string): { text: string | null; theirs: boolean } {
   let fd: number | undefined
@@ -200,11 +213,11 @@ export function readPrivateFile(path: string): { text: string | null; theirs: bo
       }
     }
     return { text, theirs: false }
-  } catch (e) {
-    // Nothing there (or something that is no file of RepoDeck's own) is null; a file there that this
-    // account may not open, or a plain file whose read failed, is kept: what is written in its place
-    // would be all that is left of it.
-    return { text: null, theirs: info !== null || refused(e) }
+  } catch {
+    // Nothing there (or a link or pipe in its place) is null; a file there that this account may not
+    // open, or that the open or read failed on, is kept: what is written in its place would be all
+    // that is left of it.
+    return { text: null, theirs: info !== null || mayBeFile(path) }
   } finally {
     if (fd !== undefined) closeSync(fd)
   }
