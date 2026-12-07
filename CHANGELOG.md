@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — 2026-12-06
+
+- The activity log is no longer saved over when RepoDeck can't read it (for example a `0600` log left by an old account). It used to be taken for empty and replaced on the first new entry, losing its history; now it is left as it is, this run's activity stays in memory only, and the log opens with a warning saying so.
+
 ## Unreleased — 2026-12-05
 
 - Security: packaging-tool overrides close the `cross-spawn` advisories (critical GHSA-ghv9-86vm-4v8m, high GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f; `cross-spawn@7` 7.0.6 → 7.1.2), `tar@7` 7.5.22 → 7.5.24 (GHSA-ph3c-p786-j4rp), `minimatch` 11.0.8 → 11.0.10 (GHSA-3924-r96c-gp9w), and drop the unused Squirrel.Windows builder (`electron-builder-squirrel-windows`, which pulled `glob` 7.2.3, GHSA-c6wh-w8c3-cv3g); Windows still ships the NSIS installer. `pnpm audit` still lists 20 `tar` 7 advisories (19 high, 1 moderate) fixed only in `tar` 8, which node-gyp's extract pipeline can't use yet; `tar` runs only at build time.

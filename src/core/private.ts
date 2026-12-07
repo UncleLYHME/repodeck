@@ -175,13 +175,16 @@ export function removePrivate(path: string): void {
  * a private copy on the way: before it is parsed (so a damaged one is covered too), and as a new file
  * (so nobody who had it open reads on). In a folder that takes no new file the first is shut where it
  * stands, until a new file can take its place; the second is left as it is, and `theirs` says so:
- * nothing may then be written in its place, or it would be lost.
+ * nothing may then be written in its place, or it would be lost. A file that is there but can't be read
+ * at all (another account's, closed to this one; a drive that fails the read) is left as it is too:
+ * `theirs`, with no text.
  */
 export function readPrivateFile(path: string): { text: string | null; theirs: boolean } {
   let fd: number | undefined
+  let info: BigIntStats | null = null
   try {
     fd = openSync(path, constants.O_RDONLY | AS_ITSELF)
-    const info = plainFile(fd, path)
+    info = plainFile(fd, path)
     if (!info) return { text: null, theirs: false }
     const text = readFileSync(fd, 'utf8')
     if (theirs(info) || !isPrivate(info)) {
@@ -197,8 +200,11 @@ export function readPrivateFile(path: string): { text: string | null; theirs: bo
       }
     }
     return { text, theirs: false }
-  } catch {
-    return { text: null, theirs: false }
+  } catch (e) {
+    // Nothing there (or something that is no file of RepoDeck's own) is null; a file there that this
+    // account may not open, or a plain file whose read failed, is kept: what is written in its place
+    // would be all that is left of it.
+    return { text: null, theirs: info !== null || refused(e) }
   } finally {
     if (fd !== undefined) closeSync(fd)
   }

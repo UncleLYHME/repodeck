@@ -8,13 +8,13 @@ import { tempDir } from './helpers'
 // run under any account (an administrator writes into a read-only folder too).
 vi.mock('node:fs', async (importOriginal) => {
   const real = await importOriginal<typeof import('node:fs')>()
-  return { ...real, writeFileSync: vi.fn(real.writeFileSync), writeSync: vi.fn(real.writeSync) }
+  return { ...real, openSync: vi.fn(real.openSync), writeFileSync: vi.fn(real.writeFileSync), writeSync: vi.fn(real.writeSync) }
 })
 
 const real = await vi.importActual<typeof import('node:fs')>('node:fs')
 // test/setup.ts loaded the module before this mock existed; a fresh copy is the one that sees it.
 vi.resetModules()
-const { readPrivate, replacePrivate } = await import('../src/core/private')
+const { readPrivate, readPrivateFile, replacePrivate } = await import('../src/core/private')
 const { ActivityLog } = await import('../src/core/activity')
 const refusedOnce = (): void => {
   vi.mocked(fs.writeFileSync).mockImplementationOnce(() => {
@@ -107,5 +107,43 @@ describe.skipIf(process.platform === 'win32')("a file of the user's from another
     log.add('pushed again', '/r/private-project')
     log.clear()
     expect([real.readFileSync(path, 'utf8'), real.statSync(path).mode & 0o777, real.readdirSync(folder)]).toEqual([history, 0o644, ['a.jsonl']])
+  })
+})
+
+describe.skipIf(process.platform === 'win32')('a log this account may not read', () => {
+  // A 0600 log owned by an old account. Stood in for by every open of it failing with EACCES, so this
+  // runs under any account (an administrator reads every file).
+  afterEach(() => {
+    vi.mocked(fs.openSync).mockReset().mockImplementation(real.openSync)
+  })
+
+  it('is left as it was, and this run says so instead of saving over it', () => {
+    const folder = tempDir()
+    const path = join(folder, 'a.jsonl')
+    const history = '{"ts": 1, "message": "from the old account"}\n'
+    real.writeFileSync(path, history)
+    real.chmodSync(path, 0o600)
+    const was = real.statSync(path).ino
+    vi.mocked(fs.openSync).mockImplementation(((file: fs.PathLike, ...rest: unknown[]) => {
+      if (file === path) throw Object.assign(new Error('permission denied'), { code: 'EACCES' })
+      return (real.openSync as (...a: unknown[]) => number)(file, ...rest)
+    }) as typeof fs.openSync)
+    const log = new ActivityLog(path)
+    const warned = log.entries.map((e) => [e.level, e.message])
+    log.add('pushed', '/r/private-project')
+    log.clear()
+    log.add('pushed again', '/r/private-project')
+    const now = real.statSync(path)
+    expect([real.readFileSync(path, 'utf8'), now.ino === was, now.mode & 0o777, real.readdirSync(folder)]).toEqual([history, true, 0o600, ['a.jsonl']])
+    expect(log.entries.map((e) => e.message)).toEqual(['pushed again'])
+    expect(warned).toEqual([['warn', expect.stringContaining("can't be read")]])
+    expect(readPrivateFile(path)).toEqual({ text: null, theirs: true })
+  })
+
+  it('is still null when there is no file at all', () => {
+    const path = join(tempDir(), 'none.jsonl')
+    expect(readPrivateFile(path)).toEqual({ text: null, theirs: false })
+    new ActivityLog(path).add('first')
+    expect(real.readFileSync(path, 'utf8')).toContain('"first"')
   })
 })

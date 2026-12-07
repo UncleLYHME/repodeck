@@ -16,14 +16,24 @@ export const LIMITS = { keep: 500 }
 export class ActivityLog {
   entries: ActivityEntry[] = []
   private lines = 0
-  // Another account's log that could not be carried over: left as it is, and this run's log is kept in
-  // memory only, so that nothing written in its place loses it.
+  // Another account's log that could not be carried over, or a log that can't be read at all: left as
+  // it is, and this run's log is kept in memory only, so that nothing written in its place loses it.
   private theirs = false
   private listeners: ((e: ActivityEntry | null) => void)[] = []
 
   constructor(readonly path: string) {
     const { text, theirs } = readPrivateFile(path)
     this.theirs = theirs
+    if (theirs && text === null) {
+      // Said where it is seen, in the log itself; the entry stays in memory with the rest of this run's.
+      this.entries.push({
+        ts: Date.now() / 1000,
+        message: `The activity log at ${path} can't be read, so it is left as it is; this run's activity is not saved`,
+        repo: null,
+        who: 'auto',
+        level: 'warn',
+      })
+    }
     const lines = (text ?? '').split('\n').filter(Boolean) // nothing on a first run
     this.lines = lines.length
     for (const line of lines.slice(-LIMITS.keep)) {
