@@ -12,4 +12,6 @@ overrides:
   "@electron/asar>glob": 14.0.6
   "cross-spawn@7": ^7.1.2
   "tar@7": ^7.5.24
+  "@electron/rebuild>node-gyp": 13.2.0 # node-gyp 13.2 passes header downloads to tar 8 via input
+  "app-builder-lib>tar": 8.1.7 # GHSA-7c32-79xj-j3jp and the other tar 7 advisories
   "electron-builder-squirrel-windows": "-"
