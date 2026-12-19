@@ -15,4 +15,7 @@ overrides:
   "tar@7": ^7.5.24
   "@electron/rebuild>node-gyp": 13.2.0 # node-gyp 13.2 passes header downloads to tar 8 via input
   "app-builder-lib>tar": 8.1.7 # GHSA-7c32-79xj-j3jp and the other tar 7 advisories
+  "semver@7": 7.8.6 # GHSA-rfgr-cjwv-66j6; electron-updater and app-builder-lib pin ~7.7.3
+  "semver@6": 6.3.2 # GHSA-rfgr-cjwv-66j6
+  "semver@5": 5.7.3 # GHSA-rfgr-cjwv-66j6
   "electron-builder-squirrel-windows": "-"

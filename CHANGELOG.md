@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — 2026-12-19
+
+- Security: `semver` overrides close GHSA-rfgr-cjwv-66j6 (moderate) in all three majors: 7.7.4/7.8.5 → 7.8.6 (`electron-updater` and `app-builder-lib` pin `~7.7.3`, and `electron-updater` ships in the app), 6.3.1 → 6.3.2, 5.7.2 → 5.7.3. `pnpm audit` reports no known vulnerabilities.
+- Dependencies: `electron` 45.7.0 → 45.8.2 (bundled Node 24.24.0), `typescript` 7.0.2 → 7.1.2, `vite` 8.4.2 → 8.4.4, `@base-ui/react` 1.9.0 → 1.10.0, `@playwright/test` 1.66.0 → 1.66.1, `@tanstack/react-virtual` 3.14.34 → 3.15.3, `@types/react` 19.3.3 → 19.3.4, `lucide-react` 1.90.0 → 1.94.0. `@types/node` stays on 24 (24.19.5) to match Electron's bundled Node 24.
+
 ## Unreleased — 2026-12-06
 
 - The activity log is no longer saved over when RepoDeck can't read it (a `0600` log left by an old account, or one the drive fails to open or read for a moment). It used to be taken for empty and replaced on the first new entry, losing its history; now it is left as it is, this run's activity stays in memory only, and the log opens with a warning saying so.
