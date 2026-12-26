@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — 2026-12-26
+
+- Dependencies: `vite` 8.4.4 → 8.4.6 (rolldown 1.6.0), `@vitejs/plugin-react` 6.3.1 → 6.4.0, `@codemirror/view` 6.44.3 → 6.44.5 (the override moves with it), `@tanstack/react-virtual` 3.15.3 → 3.15.4, `lucide-react` 1.94.0 → 1.96.0, `zustand` 5.1.0 → 5.1.1. `@types/node` stays on 24 (24.19.5) to match Electron's bundled Node 24.
+
 ## Unreleased — 2026-12-19
 
 - Security: `semver` overrides close GHSA-rfgr-cjwv-66j6 (moderate) in all three majors: 7.7.4/7.8.5 → 7.8.6 (`electron-updater` and `app-builder-lib` pin `~7.7.3`, and `electron-updater` ships in the app), 6.3.1 → 6.3.2, 5.7.2 → 5.7.3. `pnpm audit` reports no known vulnerabilities.
