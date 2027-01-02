@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — 2027-01-02
+
+- Security: `pnpm audit` reports no known vulnerabilities (was 1 high, 8 moderate, 4 low). Overrides: `js-yaml@4` 4.3.3 closes GHSA-2xrw-5p2q-h55j (high); `minimatch` 11.0.10 → 11.0.33 closes GHSA-p9q2-3w37-w9wr, GHSA-69rp-mmxg-f33g and GHSA-x3pc-7mcg-p4r2 (moderate) and GHSA-49wm-jrhm-7jr8 and GHSA-2mvf-44v5-7m6v (low); `@electron/asar>glob` 14.0.6 → 15.0.21 closes GHSA-c2rc-mfgr-7g6v, GHSA-hp5p-9wvv-f553 and GHSA-ph72-6qx5-m2gq (moderate) and GHSA-w4g8-mp59-hhc3 (low); `app-builder-lib>tar` 8.1.7 → 8.2.4 and a new `node-gyp>tar` 8.2.4 close GHSA-4fq2-59rh-c7cw (moderate) and GHSA-q375-c72j-q2hj (low).
+- Dependencies: `@tanstack/react-virtual` 3.15.4 → 3.15.7, `electron` 45.8.2 → 45.8.3, `lucide-react` 1.96.0 → 1.98.0. `@types/node` stays on 24 (24.19.5) to match Electron's bundled Node 24.
+
 ## Unreleased — 2026-12-26
 
 - Dependencies: `vite` 8.4.4 → 8.4.6 (rolldown 1.6.0), `@vitejs/plugin-react` 6.3.1 → 6.4.0, `@codemirror/view` 6.44.3 → 6.44.5 (the override moves with it), `@tanstack/react-virtual` 3.15.3 → 3.15.4, `lucide-react` 1.94.0 → 1.96.0, `zustand` 5.1.0 → 5.1.1. `@types/node` stays on 24 (24.19.5) to match Electron's bundled Node 24.
